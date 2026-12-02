@@ -194,7 +194,7 @@
         repeats: els.repeats.value,
         extraPause: els.extraPause.value,
         rate: els.rate.value,
-        voice: els.voice.value,
+        voiceChoice: els.voice.value,
         ...extra
       };
       saveJSON(STORAGE_KEYS.settings, settings);
@@ -395,25 +395,24 @@
     }
 
     // ---------- Speech ----------
+    // Empty value = device default voice (same voice the vocab-cards app uses)
     function loadVoices() {
       voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
-      const savedVoice = getSettings().voice;
-      els.voice.innerHTML = '';
+      const savedVoice = getSettings().voiceChoice || '';
+      els.voice.innerHTML = '<option value="">Default (recommended)</option>';
       voices.forEach((v) => {
         const option = document.createElement('option');
         option.value = v.name;
         option.textContent = `${v.name} (${v.lang})`;
         els.voice.appendChild(option);
       });
-      if (savedVoice && voices.some((v) => v.name === savedVoice)) {
-        els.voice.value = savedVoice;
-      }
+      els.voice.value = voices.some((v) => v.name === savedVoice) ? savedVoice : '';
     }
 
     function speak(text) {
       return new Promise((resolve) => {
         const utterance = new SpeechSynthesisUtterance(text);
-        const voice = voices.find((v) => v.name === els.voice.value);
+        const voice = els.voice.value ? voices.find((v) => v.name === els.voice.value) : null;
         if (voice) {
           utterance.voice = voice;
           utterance.lang = voice.lang;
